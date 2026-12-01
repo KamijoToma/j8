@@ -290,3 +290,8 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# ci-tmp only: paragc 0.7.3 before it is on crates.io
+[patch.crates-io]
+paragc = { git = "https://github.com/0x00-Community/paragc", rev = "efc23586e31bd7e1977eda3aa1a5a1b57d922a9e" }
+paragc-macros = { git = "https://github.com/0x00-Community/paragc", rev = "efc23586e31bd7e1977eda3aa1a5a1b57d922a9e" }

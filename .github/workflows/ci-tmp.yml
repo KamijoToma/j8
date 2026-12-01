@@ -1,0 +1,34 @@
+name: ci-tmp
+on: push
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: all tests
+        run: cargo test --release --workspace --all-targets --no-fail-fast
+      - name: wasmspec with the JIT
+        if: ${{ !cancelled() && hashFiles('tests/wasmspec.rs') != '' }}
+        run: J8_WASMSPEC_JIT=1 cargo test --release --test wasmspec
+      - name: wasmjsapi with the JIT
+        if: ${{ !cancelled() && hashFiles('tests/wasmjsapi.rs') != '' }}
+        run: J8_WASMJSAPI_JIT=1 cargo test --release --test wasmjsapi
+      - name: crossheap tests
+        if: ${{ !cancelled() }}
+        run: cargo test --release --features crossheap --test crossheap
+      - name: test262 in the cross-heap
+        if: ${{ !cancelled() }}
+        run: J8_TEST262_CROSSHEAP=1 cargo test --release --features crossheap --test test262
+      - name: test262 with the JIT
+        if: ${{ !cancelled() }}
+        run: J8_TEST262_JIT=1 cargo test --release --test test262
