@@ -1,0 +1,43 @@
+name: ci-tmp
+on: push
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: all tests
+        run: timeout 40m cargo test --release --workspace --all-targets --no-fail-fast
+      - name: wasmspec with the JIT
+        if: ${{ !cancelled() }}
+        run: J8_WASMSPEC_JIT=1 timeout 20m cargo test --release --test wasmspec
+      - name: wasmjsapi with the JIT
+        if: ${{ !cancelled() }}
+        run: J8_WASMJSAPI_JIT=1 timeout 30m cargo test --release --test wasmjsapi
+  debugger:
+    strategy:
+      fail-fast: false
+      matrix:
+        rev: ["${{ github.sha }}", 4a67f62f3f1aecc66a978ec0f1eb5ae0f78d52b4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.rev }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: debugger tests alone, 30 times, 120 s each
+        run: |
+          set +e
+          cargo test --release --test debugger --no-run 2>&1 | tee build.txt | tail -1
+          bin=$(sed -n 's/.*Executable tests\/debugger.rs (\(.*\))$/\1/p' build.txt)
+          for i in $(seq 30); do timeout 120 $bin --test-threads 1 > out.txt 2>&1; rc=$?; echo "$i rc=$rc $(grep -E '^test result|FAILED|running for over' out.txt | tr '\n' ' ')"; done
