@@ -293,5 +293,5 @@ debug = false
 
 # ci-tmp only: paragc 0.7.3 before it is on crates.io
 [patch.crates-io]
-paragc = { git = "https://github.com/0x00-Community/paragc", rev = "efc23586e31bd7e1977eda3aa1a5a1b57d922a9e" }
-paragc-macros = { git = "https://github.com/0x00-Community/paragc", rev = "efc23586e31bd7e1977eda3aa1a5a1b57d922a9e" }
+paragc = { git = "https://github.com/0x00-Community/paragc", rev = "c498fd2cb3bc08823bbd7777e16c7fd616831e5e" }
+paragc-macros = { git = "https://github.com/0x00-Community/paragc", rev = "c498fd2cb3bc08823bbd7777e16c7fd616831e5e" }
